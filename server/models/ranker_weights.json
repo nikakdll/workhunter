@@ -1,0 +1,32 @@
+{
+  "feature_names": [
+    "semantic",
+    "skill_overlap",
+    "position_match",
+    "level_match"
+  ],
+  "raw_weights": [
+    6.760786187171022,
+    1.6795613909012148,
+    0.17938401081899202,
+    -0.11091914347289218
+  ],
+  "normalized_weights": [
+    0.7743736858134869,
+    0.19237528133786844,
+    0.020546465128197577,
+    0.012704567720447231
+  ],
+  "intercept": 0.46160702210577575,
+  "cv_f1_mean": 0.9787,
+  "cv_f1_std": 0.0078,
+  "hardcoded_weights": [
+    0.55,
+    0.3,
+    0.1,
+    0.05
+  ],
+  "n_train_samples": 2538,
+  "n_positive": 846,
+  "n_negative": 1692
+}

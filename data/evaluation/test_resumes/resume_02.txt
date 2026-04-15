@@ -1,0 +1,10 @@
+ФИО: Иванова Мария Дмитриевна
+Город: Санкт-Петербург
+Желаемая должность: Frontend-разработчик
+Опыт работы: 2 года
+
+Навыки: JavaScript, TypeScript, React, Next.js, HTML, CSS, SCSS, Redux, Git, REST API, Webpack, Vite, Figma, Jest
+
+Опыт: Разработка SPA-приложений на React и TypeScript. Вёрстка по макетам Figma, адаптивная и кроссбраузерная. Интеграция с backend через REST API и GraphQL. Оптимизация производительности, lazy loading, code splitting.
+
+Образование: Бакалавр, СПбГУ, Программная инженерия, 2022

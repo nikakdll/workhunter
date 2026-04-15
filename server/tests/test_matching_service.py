@@ -1,0 +1,131 @@
+"""Unit-тесты для MatchingService."""
+
+import pytest
+from app.services.matching_service import MatchingService
+
+
+class TestNormalizeLevel:
+    def test_junior(self):
+        assert MatchingService._normalize_level("Junior") == "Junior"
+
+    def test_middle_from_years(self):
+        assert MatchingService._normalize_level("От 3 до 6 лет") == "Middle"
+
+    def test_senior_from_years(self):
+        assert MatchingService._normalize_level("Более 6 лет") == "Senior"
+
+    def test_junior_from_one_year(self):
+        result = MatchingService._normalize_level("От 1 года до 3 лет")
+        assert result == "Junior"
+
+    def test_unknown_for_empty(self):
+        assert MatchingService._normalize_level("") == "Unknown"
+
+    def test_unknown_for_none(self):
+        assert MatchingService._normalize_level(None) == "Unknown"
+
+
+class TestPositionScore:
+    def test_exact_match(self):
+        score = MatchingService._position_score(
+            "Python Developer", {"Python Developer"}
+        )
+        assert score == 1.0
+
+    def test_partial_match(self):
+        score = MatchingService._position_score(
+            "Senior Python Developer", {"Python Developer"}
+        )
+        assert score >= 0.5
+
+    def test_no_match(self):
+        score = MatchingService._position_score(
+            "iOS Developer", {"Python Developer"}
+        )
+        assert score <= 0.5
+
+    def test_empty_resume_positions(self):
+        score = MatchingService._position_score("Python Developer", set())
+        assert score == 0.0
+
+    def test_empty_vacancy_position(self):
+        score = MatchingService._position_score("", {"Python Developer"})
+        assert score == 0.0
+
+
+class TestBuildVacancyText:
+    def test_builds_combined_text(self):
+        vacancy = {
+            "title": "Python Developer",
+            "description": "Build web apps",
+            "skills": ["Python", "FastAPI"],
+            "position": "Backend Developer",
+        }
+        text = MatchingService._build_vacancy_text(vacancy)
+        assert "Python Developer" in text
+        assert "Build web apps" in text
+        assert "Python" in text
+
+    def test_handles_missing_fields(self):
+        vacancy = {"title": "QA"}
+        text = MatchingService._build_vacancy_text(vacancy)
+        assert "QA" in text
+
+
+class TestRankVacancies:
+    def test_returns_sorted_by_relevance(self):
+        vacancies = [
+            {
+                "id": "1", "title": "Java Developer", "company": "X",
+                "source": "hh", "position": "Java", "level": "Junior",
+                "description": "Java Spring", "skills": ["Java", "Spring"],
+            },
+            {
+                "id": "2", "title": "Python Developer", "company": "Y",
+                "source": "hh", "position": "Python", "level": "Middle",
+                "description": "Python FastAPI Django",
+                "skills": ["Python", "FastAPI", "Django"],
+            },
+        ]
+        ranked = MatchingService.rank_vacancies(
+            resume_text="Python FastAPI Django разработчик",
+            resume_skills=["Python", "FastAPI", "Django"],
+            resume_positions=["Python Developer"],
+            resume_level="Middle",
+            vacancies=vacancies,
+        )
+        assert len(ranked) == 2
+        assert ranked[0]["relevance"] >= ranked[1]["relevance"]
+
+    def test_includes_score_breakdown(self):
+        vacancies = [{
+            "id": "1", "title": "Test", "company": "X",
+            "source": "hh", "position": "Test", "level": "Junior",
+            "description": "Test", "skills": ["Python"],
+        }]
+        ranked = MatchingService.rank_vacancies(
+            "Python developer", ["Python"], ["Developer"], "Junior", vacancies
+        )
+        assert "score_breakdown" in ranked[0]
+        assert "semantic" in ranked[0]["score_breakdown"]
+
+    def test_matched_and_missing_skills(self):
+        vacancies = [{
+            "id": "1", "title": "Test", "company": "X",
+            "source": "hh", "position": "Test", "level": "Junior",
+            "description": "Test", "skills": ["Python", "Django", "React"],
+        }]
+        ranked = MatchingService.rank_vacancies(
+            "Python Django developer",
+            ["Python", "Django"],
+            ["Developer"], "Junior", vacancies,
+        )
+        assert "Python" in ranked[0]["matched_skills"]
+        assert "Django" in ranked[0]["matched_skills"]
+        assert "React" in ranked[0]["missing_skills"]
+
+    def test_empty_vacancies(self):
+        ranked = MatchingService.rank_vacancies(
+            "Python developer", ["Python"], ["Developer"], "Junior", []
+        )
+        assert ranked == []

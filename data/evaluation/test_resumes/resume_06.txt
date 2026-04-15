@@ -1,0 +1,10 @@
+ФИО: Волков Кирилл Олегович
+Город: Воронеж
+Желаемая должность: Fullstack Developer
+Опыт работы: 3 года
+
+Навыки: Python, JavaScript, TypeScript, React, Django, FastAPI, PostgreSQL, MongoDB, Docker, Git, REST API, Redux, Node.js
+
+Опыт: Разработка fullstack-приложений: React-фронтенд + Django/FastAPI-бэкенд. Проектирование баз данных PostgreSQL и MongoDB. Деплой через Docker Compose. Разработка внутренних CRM и dashboard систем.
+
+Образование: Бакалавр, ВГТУ, Программная инженерия, 2021

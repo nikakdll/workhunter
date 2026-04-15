@@ -1,0 +1,42 @@
+[
+  {
+    "id": "resume_01",
+    "category": "backend",
+    "text": "ФИО: Петров Алексей Сергеевич\nГород: Москва\nЖелаемая должность: Python Backend Developer\nОпыт работы: 4 года\n\nНавыки: Python, FastAPI, Django, PostgreSQL, Redis, Docker, Git, REST API, Celery, SQLAlchemy, pytest, Linux, asyncio, Kafka\n\nОпыт: Разработка микросервисов на FastAPI, оптимизация SQL-запросов, проектирование REST API, работа с брокерами сообщений Kafka и RabbitMQ. Настройка CI/CD pipeline через GitLab CI. Мониторинг через Prometheus и Grafana.\n\nОбразование: Бакалавр, МГТУ им. Баумана, Информатика и вычислительная техника, 2020"
+  },
+  {
+    "id": "resume_02",
+    "category": "frontend",
+    "text": "ФИО: Иванова Мария Дмитриевна\nГород: Санкт-Петербург\nЖелаемая должность: Frontend-разработчик\nОпыт работы: 2 года\n\nНавыки: JavaScript, TypeScript, React, Next.js, HTML, CSS, SCSS, Redux, Git, REST API, Webpack, Vite, Figma, Jest\n\nОпыт: Разработка SPA-приложений на React и TypeScript. Вёрстка по макетам Figma, адаптивная и кроссбраузерная. Интеграция с backend через REST API и GraphQL. Оптимизация производительности, lazy loading, code splitting.\n\nОбразование: Бакалавр, СПбГУ, Программная инженерия, 2022"
+  },
+  {
+    "id": "resume_03",
+    "category": "data_science",
+    "text": "ФИО: Козлов Дмитрий Александрович\nГород: Новосибирск\nЖелаемая должность: Data Scientist\nОпыт работы: 3 года\n\nНавыки: Python, PyTorch, TensorFlow, scikit-learn, Pandas, NumPy, NLP, Computer Vision, SQL, Docker, MLflow, Jupyter, Hugging Face, XGBoost\n\nОпыт: Разработка ML-моделей для задач NLP и Computer Vision. Fine-tuning BERT для классификации текстов. Обучение рекомендательных систем на основе collaborative filtering. A/B тестирование ML-моделей в продакшне. MLOps: деплой моделей через Docker + FastAPI.\n\nОбразование: Магистр, НГУ, Прикладная математика, 2021"
+  },
+  {
+    "id": "resume_04",
+    "category": "devops",
+    "text": "ФИО: Смирнов Андрей Викторович\nГород: Екатеринбург\nЖелаемая должность: DevOps Engineer\nОпыт работы: 5 лет\n\nНавыки: Linux, Docker, Kubernetes, Terraform, Ansible, CI/CD, GitLab CI, Jenkins, AWS, PostgreSQL, Nginx, Prometheus, Grafana, Python\n\nОпыт: Настройка и администрирование Kubernetes кластеров. Автоматизация инфраструктуры через Terraform и Ansible. Построение CI/CD pipeline для 15+ микросервисов. Мониторинг и alerting через Prometheus + Grafana. Миграция инфраструктуры в AWS.\n\nОбразование: Бакалавр, УрФУ, Информационные технологии, 2019"
+  },
+  {
+    "id": "resume_05",
+    "category": "qa",
+    "text": "ФИО: Новикова Елена Игоревна\nГород: Казань\nЖелаемая должность: QA Engineer\nОпыт работы: 2 года\n\nНавыки: Python, Selenium, pytest, Postman, SQL, Git, REST API, Allure, Jenkins, Docker, Jira, TestRail\n\nОпыт: Автоматизация тестирования web-приложений на Python + Selenium. Написание автотестов API через pytest и requests. Ручное тестирование, составление тест-кейсов и баг-репортов. Интеграция автотестов в CI/CD pipeline Jenkins.\n\nОбразование: Бакалавр, КФУ, Прикладная информатика, 2022"
+  },
+  {
+    "id": "resume_06",
+    "category": "fullstack",
+    "text": "ФИО: Волков Кирилл Олегович\nГород: Воронеж\nЖелаемая должность: Fullstack Developer\nОпыт работы: 3 года\n\nНавыки: Python, JavaScript, TypeScript, React, Django, FastAPI, PostgreSQL, MongoDB, Docker, Git, REST API, Redux, Node.js\n\nОпыт: Разработка fullstack-приложений: React-фронтенд + Django/FastAPI-бэкенд. Проектирование баз данных PostgreSQL и MongoDB. Деплой через Docker Compose. Разработка внутренних CRM и dashboard систем.\n\nОбразование: Бакалавр, ВГТУ, Программная инженерия, 2021"
+  },
+  {
+    "id": "resume_07",
+    "category": "mobile",
+    "text": "ФИО: Белова Анна Сергеевна\nГород: Москва\nЖелаемая должность: iOS Developer\nОпыт работы: 3 года\n\nНавыки: Swift, SwiftUI, UIKit, Xcode, CoreData, REST API, Git, Alamofire, Combine, MVVM, CocoaPods, SPM, Firebase\n\nОпыт: Разработка iOS-приложений на Swift с использованием UIKit и SwiftUI. Интеграция с REST API, push-уведомления через Firebase. Публикация приложений в App Store. Работа с CoreData для локального хранения.\n\nОбразование: Бакалавр, МГУ, Компьютерные науки, 2021"
+  },
+  {
+    "id": "resume_08",
+    "category": "analyst",
+    "text": "ФИО: Морозов Игорь Петрович\nГород: Москва\nЖелаемая должность: Системный аналитик\nОпыт работы: 4 года\n\nНавыки: UML, BPMN, SQL, Jira, Confluence, REST API, Swagger, Postman, Python, Excel, Visio, Agile, Scrum\n\nОпыт: Сбор и формализация бизнес-требований. Проектирование интеграционных API (REST, SOAP). Написание ТЗ и спецификаций. Моделирование бизнес-процессов в BPMN. Участие в Agile-командах в роли аналитика.\n\nОбразование: Магистр, НИУ ВШЭ, Бизнес-информатика, 2020"
+  }
+]

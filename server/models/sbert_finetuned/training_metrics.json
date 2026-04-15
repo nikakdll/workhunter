@@ -1,0 +1,11 @@
+{
+  "base_model": "paraphrase-multilingual-MiniLM-L12-v2",
+  "epochs": 4,
+  "batch_size": 16,
+  "lr": 2e-05,
+  "train_size": 2157,
+  "eval_size": 381,
+  "base_eval_score": 0.7416,
+  "finetuned_eval_score": 0.8253,
+  "improvement": 0.0837
+}

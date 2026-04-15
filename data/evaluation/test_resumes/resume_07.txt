@@ -1,0 +1,10 @@
+ФИО: Белова Анна Сергеевна
+Город: Москва
+Желаемая должность: iOS Developer
+Опыт работы: 3 года
+
+Навыки: Swift, SwiftUI, UIKit, Xcode, CoreData, REST API, Git, Alamofire, Combine, MVVM, CocoaPods, SPM, Firebase
+
+Опыт: Разработка iOS-приложений на Swift с использованием UIKit и SwiftUI. Интеграция с REST API, push-уведомления через Firebase. Публикация приложений в App Store. Работа с CoreData для локального хранения.
+
+Образование: Бакалавр, МГУ, Компьютерные науки, 2021

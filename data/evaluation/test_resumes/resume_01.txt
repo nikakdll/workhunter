@@ -1,0 +1,10 @@
+ФИО: Петров Алексей Сергеевич
+Город: Москва
+Желаемая должность: Python Backend Developer
+Опыт работы: 4 года
+
+Навыки: Python, FastAPI, Django, PostgreSQL, Redis, Docker, Git, REST API, Celery, SQLAlchemy, pytest, Linux, asyncio, Kafka
+
+Опыт: Разработка микросервисов на FastAPI, оптимизация SQL-запросов, проектирование REST API, работа с брокерами сообщений Kafka и RabbitMQ. Настройка CI/CD pipeline через GitLab CI. Мониторинг через Prometheus и Grafana.
+
+Образование: Бакалавр, МГТУ им. Баумана, Информатика и вычислительная техника, 2020

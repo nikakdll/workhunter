@@ -1,0 +1,10 @@
+ФИО: Смирнов Андрей Викторович
+Город: Екатеринбург
+Желаемая должность: DevOps Engineer
+Опыт работы: 5 лет
+
+Навыки: Linux, Docker, Kubernetes, Terraform, Ansible, CI/CD, GitLab CI, Jenkins, AWS, PostgreSQL, Nginx, Prometheus, Grafana, Python
+
+Опыт: Настройка и администрирование Kubernetes кластеров. Автоматизация инфраструктуры через Terraform и Ansible. Построение CI/CD pipeline для 15+ микросервисов. Мониторинг и alerting через Prometheus + Grafana. Миграция инфраструктуры в AWS.
+
+Образование: Бакалавр, УрФУ, Информационные технологии, 2019

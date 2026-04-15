@@ -1,0 +1,10 @@
+ФИО: Козлов Дмитрий Александрович
+Город: Новосибирск
+Желаемая должность: Data Scientist
+Опыт работы: 3 года
+
+Навыки: Python, PyTorch, TensorFlow, scikit-learn, Pandas, NumPy, NLP, Computer Vision, SQL, Docker, MLflow, Jupyter, Hugging Face, XGBoost
+
+Опыт: Разработка ML-моделей для задач NLP и Computer Vision. Fine-tuning BERT для классификации текстов. Обучение рекомендательных систем на основе collaborative filtering. A/B тестирование ML-моделей в продакшне. MLOps: деплой моделей через Docker + FastAPI.
+
+Образование: Магистр, НГУ, Прикладная математика, 2021
