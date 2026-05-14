@@ -1,75 +1,47 @@
 import "./TemplatePage.css";
+import "./App.css";
+import TopBar from "./TopBar";
 
-type Props = { onBack: () => void; onAbout?: () => void };
+type Props = { onBack: () => void; onOpenFavorites: () => void };
 
-const RESUME_TEMPLATE = `ФИО: Иванов Иван Иванович
-Город: Москва
-Телефон: +7 (999) 123-45-67
-Email: ivan@example.com
+const RESUME_TEMPLATE = `Город: Воронеж
 
 ЖЕЛАЕМАЯ ДОЛЖНОСТЬ
-Python Backend Developer
+Frontend-разработчик
 
 ОПЫТ РАБОТЫ
-Опыт работы: 3 года
-
-Компания: ООО Технологии
-Период: 2022 — 2024
-Должность: Backend-разработчик
-Обязанности: Разработка REST API на FastAPI, работа с PostgreSQL, оптимизация запросов, написание юнит-тестов на pytest.
-
-Компания: ООО Стартап
-Период: 2021 — 2022
-Должность: Junior Python Developer
-Обязанности: Разработка микросервисов на Flask, интеграция с внешними API, настройка Docker-окружения.
+Опыт работы: 1 год
 
 НАВЫКИ
-Python, FastAPI, Django, Flask
-PostgreSQL, Redis, SQLAlchemy
-Docker, Git, Linux
-REST API, pytest, Celery
-SQL, asyncio
+Javascript, Typescript, Next.js, PostgreSQL, Docker, Git, REST API, SQL, CSS, HTML, React, Vue, Vite, ESLint, Prettier, Jira, UI/UX
 
-ОБРАЗОВАНИЕ
-Бакалавр, Московский государственный университет
-Факультет: Прикладная математика и информатика
-Год окончания: 2021
-
-О СЕБЕ
-Опыт разработки серверных приложений на Python. Знаком с микросервисной архитектурой.
-Умею работать в команде по методологии Agile/Scrum.
 `;
 
 const TIPS = [
   {
     icon: "📍",
-    title: "Укажите город",
-    desc: "Напишите «Город: Москва» — система автоматически найдёт вакансии в вашем городе через HH API.",
-  },
-  {
-    icon: "🛠️",
-    title: "Секция «Навыки»",
-    desc: "Перечислите технологии через запятую или с новой строки под заголовком «Навыки». Это самая важная секция для подбора.",
+    title: "Город",
+    desc: "Нужен для фильтра по региону (HeadHunter, Трудвсем, Habr, Rabota.ru). Укажите строкой «Город: Москва» (двоеточие важно для распознавания).",
   },
   {
     icon: "💼",
     title: "Желаемая должность",
-    desc: "Укажите конкретное название позиции: «Python Backend Developer», «Data Engineer» — система использует это для поиска.",
+    desc: "Главный сигнал для поискового запроса в вакансиях. Укажите реальную цель, например «Frontend-разработчик» или «Python Backend Developer».",
+  },
+  {
+    icon: "🛠️",
+    title: "Навыки",
+    desc: "Список технологий через запятую под заголовком «НАВЫКИ» — по ним считается совпадение с требованиями вакансий.",
   },
   {
     icon: "📅",
     title: "Опыт в годах",
-    desc: "Напишите «Опыт работы: 3 года» — система определит ваш уровень (Junior / Middle / Senior) и подберёт подходящие вакансии.",
+    desc: "Строка «Опыт работы: N лет» задаёт уровень (Junior / Middle / Senior) и участвует в ранжировании.",
   },
   {
-    icon: "🏢",
-    title: "Компании",
-    desc: "Указывайте полные названия компаний — система использует NER для их распознавания и анализа вашего опыта.",
-  },
-  {
-    icon: "📝",
-    title: "Описание обязанностей",
-    desc: "Перечисляйте технологии в описании опыта работы — система найдёт их автоматически даже без явной секции «Навыки».",
+    icon: "ℹ️",
+    title: "ФИО, контакты, образование",
+    desc: "Можно добавить в свой файл — но на подбор вакансий в WorkHunter система это не использует. Шаблон минимальный: только поля для поиска.",
   },
 ];
 
@@ -85,26 +57,23 @@ function downloadTemplate() {
   URL.revokeObjectURL(url);
 }
 
-export default function TemplatePage({ onBack, onAbout }: Props) {
+export default function TemplatePage({ onBack, onOpenFavorites }: Props) {
   return (
     <div className="template-layout">
-      <header className="topbar">
-        <span className="topbar-logo">WorkHunter</span>
-        <span className="topbar-sub">Интеллектуальный подбор вакансий</span>
-        <nav className="topbar-nav">
-          <button className="topbar-nav-btn" onClick={onBack}>Подбор</button>
-          <button className="topbar-nav-btn" onClick={onAbout}>О системе</button>
-          <button className="topbar-nav-btn active">Шаблон резюме</button>
-        </nav>
-      </header>
+      <TopBar
+        activePage="template"
+        onMain={onBack}
+        onTemplate={() => {}}
+        onOpenFavorites={onOpenFavorites}
+      />
 
       <div className="template-content">
         {/* Hero */}
         <section className="template-hero">
           <h1 className="template-title">Шаблон резюме</h1>
           <p className="template-lead">
-            Скачайте готовый шаблон и заполните его — система распознает структуру
-            и подберёт наиболее подходящие вакансии по вашим навыкам и городу.
+            Скачайте минимальный шаблон: в нём только блоки, которые участвуют в поиске вакансий
+            и ранжировании — город, желаемая должность, опыт в годах и навыки.
           </p>
           <button className="btn-download" onClick={downloadTemplate}>
             ⬇ Скачать шаблон (.txt)

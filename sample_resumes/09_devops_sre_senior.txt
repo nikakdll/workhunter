@@ -1,0 +1,14 @@
+Город: Москва
+
+ЖЕЛАЕМАЯ ДОЛЖНОСТЬ
+Senior DevOps / SRE
+
+ОПЫТ РАБОТЫ
+Опыт работы: 8 лет
+
+2016–н.в. — Senior SRE, облачная инфраструктура, Москва. Кластера Kubernetes, инфраструктура as code (Terraform), сети и безопасность, SLO/SLA, инцидент-менеджмент, ёмкостное планирование, менторство.
+
+2012–2016 — sysadmin / DevOps: виртуализация, CI, миграция в облако.
+
+НАВЫКИ
+Kubernetes, Docker, Terraform, Ansible, Linux, Python, Go, Git, ArgoCD, GitLab CI, GitHub Actions, AWS, Yandex Cloud, Nginx, Istio, Prometheus, Grafana, Loki, ELK, HashiCorp Vault, PostgreSQL, Redis, Kafka, gRPC, Jira, Confluence, SRE, incident response

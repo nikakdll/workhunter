@@ -18,12 +18,8 @@ from app.services.matching_service import MatchingService
 
 
 def _build_text(vacancy: dict) -> str:
-    return " ".join(filter(None, [
-        vacancy.get("title", ""),
-        vacancy.get("position", ""),
-        vacancy.get("description", ""),
-        " ".join(vacancy.get("skills", [])),
-    ]))
+    """Та же усечённая склейка, что в production (MatchingService.build_semantic_vacancy_text)."""
+    return MatchingService.build_semantic_vacancy_text(vacancy)
 
 
 # ─────────────────────────────────────────────
@@ -88,8 +84,15 @@ class SemanticRanker:
         if not vacancies:
             return []
 
+        profile = MatchingService.build_semantic_profile_resume(
+            full_text=resume_text,
+            skills=resume_skills,
+            positions=resume_positions,
+            desired_position_raw=None,
+            summary=None,
+        )
         vacancy_texts = [_build_text(v) for v in vacancies]
-        sims = EmbeddingService.cosine_similarities(resume_text, vacancy_texts)
+        sims = EmbeddingService.cosine_similarities(profile, vacancy_texts)
 
         ranked = []
         for v, sim in zip(vacancies, sims):

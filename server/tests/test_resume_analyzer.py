@@ -1,7 +1,11 @@
 """Unit-тесты для ResumeAnalyzer."""
 
+from pathlib import Path
+
 import pytest
 from app.ml.resume_analyzer import ResumeAnalyzer
+
+_ROOT = Path(__file__).resolve().parents[2]
 
 
 SAMPLE_RESUME = """
@@ -39,14 +43,29 @@ class TestExtractSkills:
 
     def test_returns_sorted_list(self):
         skills = ResumeAnalyzer.extract_skills(SAMPLE_RESUME)
-        assert skills == sorted(skills)
+        assert skills == sorted(skills, key=str.lower)
 
     def test_empty_text_returns_empty(self):
         skills = ResumeAnalyzer.extract_skills("")
         assert skills == []
 
+    def test_only_skills_section_no_experience_noise(self):
+        text = (
+            _ROOT / "sample_resumes" / "01_fe_react_junior.txt"
+        ).read_text(encoding="utf-8")
+        skills = ResumeAnalyzer.extract_skills(text)
+        skills_lower = [s.lower() for s in skills]
+        joined = " ".join(skills_lower)
+        assert "московский" not in joined
+        assert "edtech" not in joined
+        assert "верстка" not in joined
+        assert "н.в" not in joined
+        assert "стажировка" not in joined
+        assert "javascript" in joined
+        assert "react" in joined
+
     def test_no_duplicates(self):
-        text = "Python Python python PYTHON"
+        text = "Навыки: Python, Python, python, PYTHON"
         skills = ResumeAnalyzer.extract_skills(text)
         assert skills.count("Python") <= 1
 
@@ -136,14 +155,16 @@ class TestExtractCity:
         assert result is None or isinstance(result, str)
 
 
-class TestExtractEducation:
-    def test_detects_bachelor(self):
-        education = ResumeAnalyzer.extract_education(SAMPLE_RESUME)
-        assert len(education) > 0
+class TestExtractExperienceRange:
+    def test_zero_one_years_range_maps_to_junior_level(self):
+        text = "Опыт работы: 0-1 лет\nНавыки: Python"
+        years = ResumeAnalyzer.extract_experience_years(text)
+        assert years == 1
+        assert ResumeAnalyzer.detect_level(years) == "Junior"
 
-    def test_empty_text(self):
-        education = ResumeAnalyzer.extract_education("")
-        assert education == []
+    def test_no_experience_phrase(self):
+        text = "Без опыта. Навыки: JavaScript"
+        assert ResumeAnalyzer.extract_experience_years(text) == 0
 
 
 class TestAnalyze:
@@ -151,8 +172,7 @@ class TestAnalyze:
         result = ResumeAnalyzer.analyze(SAMPLE_RESUME)
         expected_keys = {
             "skills", "positions", "desired_position_raw",
-            "experience_years", "level", "city", "education",
-            "companies", "ner_organizations", "ner_persons",
+            "experience_years", "level", "city",
             "text_length", "summary",
         }
         assert expected_keys.issubset(result.keys())

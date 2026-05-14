@@ -1,0 +1,14 @@
+Город: Москва
+
+ЖЕЛАЕМАЯ ДОЛЖНОСТЬ
+Lead / Senior Frontend-разработчик (React, Next.js)
+
+ОПЫТ РАБОТЫ
+Опыт работы: 7 лет
+
+2018–н.в. — Lead Frontend, крупный маркетплейс, Москва. Next.js, React Server Components, design system, менторство команды из 4 человек, планирование релизов, работа с продуктом и дизайном.
+
+2015–2018 — Middle Frontend, b2b-портал. React, Redux, миграция с jQuery, построение API-слоя.
+
+НАВЫКИ
+React, Next.js, TypeScript, JavaScript, Redux, RTK Query, Webpack, Turborepo, Node.js, HTML5, CSS3, Tailwind CSS, Jest, React Testing Library, Playwright, Storybook, Git, GraphQL, REST API, Figma, Jira, Confluence, ESLint, Prettier

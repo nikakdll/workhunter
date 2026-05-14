@@ -1,0 +1,3 @@
+# Установка: pip install -r requirements.txt
+# (те же пины, что и для Docker-образа API)
+-r requirements-docker.txt

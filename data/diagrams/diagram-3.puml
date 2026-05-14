@@ -1,0 +1,71 @@
+@startuml diagram-3
+package "Клиент (React)" {
+  [App / UI] as UI
+  [Контекст аутентификации,\nмодальные окна] as authui
+  [HTTP-клиент (axios,\nwithCredentials)] as ax
+}
+
+package "Шлюз" {
+  [Nginx reverse proxy] as ngx
+}
+
+package "Сервер приложений (FastAPI)" {
+  package "API" {
+    [resume router] as rt
+    [auth router] as aut
+    [favorites router] as fav
+  }
+  package "Сервисы" {
+    [FileParserService] as fp
+    [VacancyService] as vs
+    [MatchingService] as ms
+    [RecommendationService] as rec
+    [EmbeddingService] as emb
+    [hh_token / OAuth] as hhauth
+  }
+  package "ML" {
+    [ResumeAnalyzer] as ra
+    [RoleClassifier] as rc
+    [SkillMatcher] as sm
+    [прочие словари/эвристики] as dict
+  }
+}
+
+database "PostgreSQL" as pg
+
+package "Внешние системы" {
+  [hh.ru] as hh
+  [Трудвсем] as tv
+  [Habr Career] as habr
+  [Rabota.ru] as rab
+}
+
+UI --> authui
+UI --> ax
+authui --> ax
+ax --> ngx
+ngx --> rt
+ngx --> aut
+ngx --> fav
+
+rt --> fp
+rt --> ra
+rt --> rc
+rt --> vs
+rt --> ms
+rt --> rec
+
+ms --> emb
+ms --> sm
+rc --> emb
+vs --> hhauth
+vs --> hh
+vs --> tv
+vs --> habr
+vs --> rab
+ra --> dict
+
+aut --> pg
+fav --> pg
+
+@enduml

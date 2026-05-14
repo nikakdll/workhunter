@@ -1,0 +1,27 @@
+@startuml diagram-2
+left to right direction
+actor User as U
+rectangle "ИС WorkHunter" {
+  usecase "Загрузить резюме\n(.txt, .pdf, .docx)" as UC1
+  usecase "Получить подбор вакансий\nс оценкой релевантности" as UC2
+  usecase "Просмотреть извлечённый\nпрофиль и ML-роли" as UC3
+  usecase "Получить рекомендации\nпо недостающим навыкам" as UC4
+  usecase "Открыть экран шаблона резюме\n(справка UI)" as UC5
+  usecase "Скачать шаблон резюме\n(.txt)" as UC6
+  usecase "Зарегистрироваться\nили авторизоваться" as UC7
+  usecase "Работать с избранным:\nотметки, каталог,\nудаление записей" as UC8
+}
+U --> UC1
+U --> UC2
+U --> UC3
+U --> UC4
+U --> UC5
+U --> UC6
+U --> UC7
+U --> UC8
+UC1 ..> UC2 : <<include>>
+UC2 ..> UC3
+UC2 ..> UC4
+UC5 ..> UC6 : <<include>>
+UC7 ..> UC8 : <<include>>
+@enduml

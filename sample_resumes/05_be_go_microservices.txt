@@ -1,0 +1,14 @@
+Город: Москва
+
+ЖЕЛАЕМАЯ ДОЛЖНОСТЬ
+Senior Go-разработчик (микросервисы, высоконагруженные системы)
+
+ОПЫТ РАБОТЫ
+Опыт работы: 6 лет
+
+2019–н.в. — Senior Backend, highload, Москва. Микросервисы на Go, gRPC, Kafka, шардирование PostgreSQL, observability: Prometheus, Grafana, Jaeger, on-call, проектирование API.
+
+2017–2019 — Middle: переход с PHP на Go, внутренние сервисы и интеграции.
+
+НАВЫКИ
+Go, gRPC, REST API, Protobuf, PostgreSQL, Redis, MongoDB, Kafka, RabbitMQ, Docker, Kubernetes, Helm, Linux, Git, GitLab CI, GitHub Actions, Prometheus, Grafana, OpenTelemetry, Nginx, AWS basics, Jira, Confluence

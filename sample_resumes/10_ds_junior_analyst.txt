@@ -1,0 +1,14 @@
+Город: Москва
+
+ЖЕЛАЕМАЯ ДОЛЖНОСТЬ
+Data Analyst / младший Data Scientist
+
+ОПЫТ РАБОТЫ
+Опыт работы: 2 года
+
+2023–н.в. — Junior Analyst, e-commerce, Москва. ad-hoc SQL-запросы, витрины в dbt, дашборды в Metabase, A/B-отчёты, работа с продуктовыми и маркетинговыми гипотезами.
+
+2022 — аналитик стажёр: обучение SQL и Python, простые визуализации.
+
+НАВЫКИ
+SQL, Python, Pandas, NumPy, Jupyter, dbt, PostgreSQL, Metabase, Tableau, Excel, Google Analytics, Amplitude, Git, Jira, Statistics basics, A/B testing, ETL basics, Airflow basics

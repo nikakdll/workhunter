@@ -66,6 +66,17 @@ SKILL_ALIASES: dict[str, list[str]] = {
     "CSS":           ["css", "css3", "scss", "sass", "less"],
     "Next.js":       ["next.js", "nextjs", "next js"],
     "Node.js":       ["node.js", "nodejs", "node js"],
+    "Vite":          ["vite"],
+    "Webpack":       ["webpack"],
+    "Zustand":       ["zustand"],
+    "MobX":          ["mobx"],
+    "ESLint":        ["eslint"],
+    "Prettier":      ["prettier"],
+    "Jira":          ["jira"],
+    "Strapi":        ["strapi"],
+    "React Router":  ["react router"],
+    "Vue Router":    ["vue router"],
+    "TanStack Query": ["tanstack query", "react query"],
 
     # ── Базовые навыки ─────────────────────────────────────────────────────
     "OOP":           ["oop", "оop", "объектно-ориентированное программирование",

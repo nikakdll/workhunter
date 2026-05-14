@@ -42,6 +42,7 @@ Thumbs.db
 
 # Pytest
 .pytest_cache/
+server/pytest_workhunter.sqlite
 
 # Jupyter
 .ipynb_checkpoints/

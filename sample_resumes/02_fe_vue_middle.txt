@@ -1,0 +1,14 @@
+Город: Москва
+
+ЖЕЛАЕМАЯ ДОЛЖНОСТЬ
+Frontend-разработчик (Vue.js)
+
+ОПЫТ РАБОТЫ
+Опыт работы: 4 года
+
+2021–н.в. — Middle Frontend, финтех, Москва. Развитие личного кабинета и админки на Vue 3 + Nuxt, Pinia, взаимодействие с бэкендом на gRPC-шлюзе и REST, оптимизация бандла и LCP.
+
+2019–2021 — Junior Frontend, e-commerce. Vue 2, Vuex, вёрстка, интеграция платёжных виджетов.
+
+НАВЫКИ
+Vue 3, Nuxt, Pinia, Vuex, TypeScript, JavaScript, Vite, Webpack, HTML5, CSS3, SASS, REST API, WebSocket, Git, Jest, Cypress, Figma, Storybook, Jira, ESLint

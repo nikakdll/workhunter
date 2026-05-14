@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: workhunter-postgres
+    environment:
+      POSTGRES_USER: workhunter
+      POSTGRES_PASSWORD: workhunter
+      POSTGRES_DB: workhunter
+    volumes:
+      - workhunter_pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U workhunter -d workhunter"]
+      interval: 3s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    container_name: workhunter-backend
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://workhunter:workhunter@postgres:5432/workhunter
+      JWT_SECRET: ${JWT_SECRET:-dev-change-me-use-openssl-rand-hex-32}
+      HH_CLIENT_ID: ${HH_CLIENT_ID:-}
+      HH_CLIENT_SECRET: ${HH_CLIENT_SECRET:-}
+      HH_USER_AGENT: ${HH_USER_AGENT:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: workhunter-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  workhunter_pgdata:

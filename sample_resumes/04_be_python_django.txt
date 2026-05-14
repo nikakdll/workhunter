@@ -1,0 +1,14 @@
+Город: Москва
+
+ЖЕЛАЕМАЯ ДОЛЖНОСТЬ
+Python Backend-разработчик
+
+ОПЫТ РАБОТЫ
+Опыт работы: 2 года
+
+2023–н.в. — Backend Developer, IT-компания, Москва. Сервисы на Django, Django REST Framework, интеграция с PostgreSQL, Redis кэш, Celery-таски, покрытие тестами pytest.
+
+2022 — Junior: поддержка внутренних API, багфиксы, мелкие фичи.
+
+НАВЫКИ
+Python, Django, Django REST Framework, FastAPI, PostgreSQL, Redis, SQL, Celery, pytest, Git, GitLab CI, Docker, Linux, REST API, OpenAPI, Nginx, OAuth2, RabbitMQ, Jira

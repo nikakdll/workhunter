@@ -1,0 +1,21 @@
+@startuml diagram-5
+hide stereotype
+skinparam shadowing false
+rectangle "Корень репозитория WorkHunter" {
+  folder client as c {
+    folder "src (UI, TypeScript/React)" as cs
+    file "Dockerfile, nginx.conf, Vite" as cf
+  }
+  folder server as s {
+    folder "app (api, services, ml, db)" as app
+    folder models as m
+    file "Dockerfile" as sf
+    file "requirements*.txt" as req
+    file "env.example" as envx
+  }
+  folder data as d
+  folder notebooks as n
+  folder sample_resumes as sr
+  file "docker-compose.yml\n(postgres + frontend + backend)" as dc
+}
+@enduml

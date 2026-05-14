@@ -1,0 +1,45 @@
+@startuml diagram-1
+skinparam componentStyle rectangle
+
+node "Хост / сервер" {
+  artifact "Docker Compose" {
+    node "Контейнер postgres" as PG {
+      database "PostgreSQL" as db
+    }
+    node "Контейнер frontend" as FE {
+      [Nginx] as ngx
+      folder "Статика SPA (React)" as spa
+    }
+    node "Контейнер backend" as BE {
+      [FastAPI (uvicorn)] as api
+      folder "Python-пакет app" as py
+      folder "Модели ML\n(sbert_finetuned,\nranker_weights.json)" as mlfiles
+    }
+  }
+}
+
+actor "Пользователь\n(браузер)" as U
+cloud "Интернет" {
+  cloud "Источники вакансий" as ext {
+    [hh.ru API] as hh
+    [Трудвсем API] as tv
+    [Habr Career API] as habr
+    [Rabota.ru (HTML)] as rab
+  }
+}
+
+U --> ngx : HTTP/HTTPS\n(страница, JS)
+ngx --> spa
+ngx --> api
+api --> py
+py --> mlfiles : чтение весов\nи SBERT
+api --> db : SQLAlchemy\n(DATABASE_URL)
+api --> ext : HTTP\n(вакансии, OAuth HH)
+
+note right of ngx
+  Nginx: статика SPA и reverse proxy
+  на backend: /resume, /auth, /favorites,
+  /health, /docs, /openapi.json, /redoc.
+  Лимит тела для /resume — до 20 МБ.
+end note
+@enduml

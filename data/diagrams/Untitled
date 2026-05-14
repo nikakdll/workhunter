@@ -1,0 +1,102 @@
+@startuml B2_реализация
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+class FileParserService {
+  + {static} parse_file(filename, content: bytes) : str
+}
+
+class ResumeAnalyzer {
+  + {static} analyze(text: str) : dict
+}
+
+class RoleClassifier {
+  + {static} classify(...) : list
+  + {static} best_search_query(...) : str
+}
+
+class VacancyService {
+  + {static} load_vacancies_with_meta(...) : dict
+  + {static} load_vacancies_profession_broad_with_meta(...) : dict
+}
+
+class EmbeddingService {
+  + encode(texts) : ndarray
+  + similarity(a, b) : float
+  + backend_name() : str
+}
+
+class SkillMatcher {
+  + (сопоставление навыков,\nв т.ч. для вакансий)
+}
+
+class MatchingService {
+  + {static} rank_vacancies(...) : list
+  + {static} vacancy_fits_resume_level(...) : bool
+  + {static} prioritize_market_vacancies_for_analysis(...) : list
+}
+
+class RecommendationService {
+  + {static} get_missing_skills_recommendations(...) : list
+}
+
+class "Маршруты API\n(api/resume)" as ResumeAPI {
+  POST /resume/upload
+  POST /resume/analyze
+  POST /resume/match
+}
+
+class "Маршруты API\n(api/auth)" as AuthAPI {
+  POST /auth/register
+  POST /auth/login
+  POST /auth/refresh
+  POST /auth/logout
+  GET /auth/me
+}
+
+class "Маршруты API\n(api/favorites)" as FavAPI {
+  GET /favorites
+  POST /favorites/status
+  POST /favorites/toggle
+  DELETE /favorites/{id}
+}
+
+together {
+  class "Персистентность:\nORM-модели (SQLAlchemy)\nи PostgreSQL" as Persist {
+    User, RefreshToken,
+    FavoriteVacancy,
+    LoginAudit
+  }
+}
+
+ResumeAPI ..> FileParserService
+ResumeAPI ..> ResumeAnalyzer
+ResumeAPI ..> RoleClassifier
+ResumeAPI ..> VacancyService
+ResumeAPI ..> MatchingService
+ResumeAPI ..> RecommendationService
+ResumeAPI ..> EmbeddingService : имя бэкенда\nв ответе analyze
+
+AuthAPI ..> Persist
+FavAPI ..> Persist
+
+ResumeAnalyzer ..> RoleClassifier : уточнение роли\nи запросов
+
+VacancyService ..> RoleClassifier : формирование\nпоисковой строки
+VacancyService ..> SkillMatcher
+
+MatchingService ..> EmbeddingService
+MatchingService ..> SkillMatcher
+
+RecommendationService ..> MatchingService : вход: ранжированные\nвакансии с пробелами
+
+note bottom of ResumeAPI
+  POST /resume/match не использует СУБД
+  для текста резюме; обращение к файлам ML.
+end note
+
+note bottom of AuthAPI
+  JWT доступа + refresh-токен
+  (хеш в БД, сырое значение в cookie).
+end note
+@enduml

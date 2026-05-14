@@ -1,0 +1,22 @@
+Каталог тестовых резюме для WorkHunter (все: Москва)
+
+Frontend (3)
+  01_fe_react_junior.txt     — React/TS, 1,5 года, junior
+  02_fe_vue_middle.txt        — Vue/Nuxt, 4 года, middle
+  03_fe_react_senior.txt      — React/Next, 7 лет, team lead, senior
+
+Backend (2)
+  04_be_python_django.txt     — Python/Django/DRF, 2 года, junior+
+  05_be_go_microservices.txt  — Go/gRPC/k8s, 6 лет, senior
+
+Тестировщик (2)
+  06_qa_manual.txt            — ручное тестирование, API, 3 года, middle
+  07_qa_automation.txt        — Python, Playwright, CI, 4 года, middle+
+
+DevOps (2)
+  08_devops_junior.txt        — Linux, Docker, GitLab CI, 1,5 года
+  09_devops_sre_senior.txt    — k8s, Terraform, SRE, 8 лет, senior
+
+Data Science (2)
+  10_ds_junior_analyst.txt   — SQL, Python, визуализация, 2 года
+  11_ds_ml_engineer.txt       — PyTorch, MLflow, MLOps, 5 лет, middle+

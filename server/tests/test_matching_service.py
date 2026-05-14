@@ -1,7 +1,23 @@
 """Unit-тесты для MatchingService."""
 
 import pytest
+from app.services.embedding_service import EmbeddingService
 from app.services.matching_service import MatchingService
+
+
+class TestLevelMatchScore:
+    def test_same_level(self):
+        assert MatchingService._level_match_score("Middle", "Middle") == 1.0
+
+    def test_one_step(self):
+        assert MatchingService._level_match_score("Junior", "Middle") == 0.5
+
+    def test_unknown_is_neutral(self):
+        assert MatchingService._level_match_score("Unknown", "Senior") == 0.5
+        assert MatchingService._level_match_score("Middle", "Unknown") == 0.5
+
+    def test_far_apart(self):
+        assert MatchingService._level_match_score("Intern", "Senior") == 0.0
 
 
 class TestNormalizeLevel:
@@ -71,6 +87,32 @@ class TestBuildVacancyText:
         text = MatchingService._build_vacancy_text(vacancy)
         assert "QA" in text
 
+    def test_semantic_vacancy_truncates_long_description(self):
+        long_desc = "A" * 5000
+        vacancy = {
+            "title": "T",
+            "description": long_desc,
+            "skills": ["X"],
+            "position": "P",
+        }
+        text = MatchingService.build_semantic_vacancy_text(vacancy)
+        assert "AAAA" in text
+        assert len(text) < len(long_desc) + 200
+
+
+class TestSemanticProfile:
+    def test_includes_desired_and_skills(self):
+        s = MatchingService.build_semantic_profile_resume(
+            full_text="",
+            skills=["Python", "FastAPI"],
+            positions=["Backend Developer"],
+            desired_position_raw="Senior Python",
+            summary=None,
+        )
+        assert "Senior Python" in s
+        assert "Python" in s
+        assert "Backend Developer" in s
+
 
 class TestRankVacancies:
     def test_returns_sorted_by_relevance(self):
@@ -129,3 +171,52 @@ class TestRankVacancies:
             "Python developer", ["Python"], ["Developer"], "Junior", []
         )
         assert ranked == []
+
+
+class TestVacancyFitsResumeLevel:
+    def test_junior_resume_rejects_senior_vacancy(self):
+        vac = {"title": "Python Senior Developer", "level": "Нет данных", "position": ""}
+        assert not MatchingService.vacancy_fits_resume_level(vac, "Junior")
+
+    def test_junior_resume_accepts_middle(self):
+        vac = {"title": "Python Developer", "level": "Middle", "position": ""}
+        assert MatchingService.vacancy_fits_resume_level(vac, "Junior")
+
+    def test_falls_back_to_experience_years_when_level_unknown(self):
+        vac = {"title": "Senior Engineer", "level": "Нет данных", "position": ""}
+        assert not MatchingService.vacancy_fits_resume_level(
+            vac, "Нет данных", experience_years=1
+        )
+
+
+class TestMarketPrioritization:
+    def test_junior_excludes_senior(self, monkeypatch):
+        monkeypatch.setattr(
+            EmbeddingService,
+            "cosine_similarities",
+            staticmethod(lambda q, docs: [1.0] * len(docs)),
+        )
+        ranked = [
+            {"title": "Lead", "level": "Senior", "relevance": 95.0},
+            {"title": "Dev", "level": "Middle", "relevance": 40.0},
+        ]
+        out = MatchingService.prioritize_market_vacancies_for_analysis(
+            ranked, "Python", "Junior"
+        )
+        assert len(out) == 1
+        assert out[0]["level"] == "Middle"
+
+    def test_title_priority_before_relevance(self, monkeypatch):
+        monkeypatch.setattr(
+            EmbeddingService,
+            "cosine_similarities",
+            staticmethod(lambda q, docs: [0.15, 0.95]),
+        )
+        ranked = [
+            {"title": "Other vacancy", "level": "Middle", "relevance": 88.0},
+            {"title": "Python Backend Developer", "level": "Middle", "relevance": 35.0},
+        ]
+        out = MatchingService.prioritize_market_vacancies_for_analysis(
+            ranked, "Python Backend", "Middle"
+        )
+        assert out[0]["title"] == "Python Backend Developer"

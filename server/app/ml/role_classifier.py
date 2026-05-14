@@ -2,7 +2,7 @@
 RoleClassifier — определяет IT-специализацию кандидата методами ML.
 
 Алгоритм:
-  1. Формируем «профиль» кандидата: желаемая должность + навыки + позиции из словаря.
+  1. Формируем «профиль» кандидата: желаемая должность + навыки + позиции + фрагмент резюме.
   2. Кодируем профиль и каждую роль из каталога BERT-моделью (paraphrase-multilingual-MiniLM).
   3. Возвращаем топ-K ролей по косинусному сходству.
 
@@ -165,6 +165,7 @@ class RoleClassifier:
         skills: list[str],
         positions: list[str],
         top_k: int = 3,
+        resume_text: str | None = None,
     ) -> list[dict]:
         """
         Возвращает список топ-k ролей с полями:
@@ -172,6 +173,9 @@ class RoleClassifier:
           - label_ru: русское название
           - search_query: строка для поиска вакансий на HH
           - score: уверенность 0..1
+
+        resume_text — фрагмент резюме (без словарей), если навыки/должность
+        не извлечены; усиливает классификацию по контексту.
         """
         import numpy as np  # noqa: PLC0415
         from app.services.embedding_service import EmbeddingService  # noqa: PLC0415
@@ -187,6 +191,9 @@ class RoleClassifier:
         if skills:
             parts.append(" ".join(skills[:15]))
         profile_text = " ".join(parts).strip()
+
+        if not profile_text and resume_text:
+            profile_text = resume_text[:4000].strip()
 
         if not profile_text:
             return []
@@ -217,14 +224,15 @@ class RoleClassifier:
         desired_position_raw: str | None,
         skills: list[str],
         positions: list[str],
+        resume_text: str | None = None,
     ) -> str:
         """
         Возвращает оптимальную строку для поиска вакансий.
 
         Приоритеты:
         1. Сырой текст желаемой должности (если явно указана в резюме)
-        2. ML-определённая роль через BERT
-        3. Первая позиция из словаря
+        2. ML-определённая роль через BERT (в т.ч. по фрагменту resume_text)
+        3. Первая позиция из ML-списка positions
         4. Ключевые навыки
         """
         # 1. Явная желаемая должность из резюме — наиболее точный сигнал
@@ -237,11 +245,12 @@ class RoleClassifier:
             skills=skills,
             positions=positions,
             top_k=1,
+            resume_text=resume_text,
         )
         if roles:
             return roles[0]["search_query"]
 
-        # 3. Словарная позиция
+        # 3. Позиции из анализа (ML)
         if positions:
             return positions[0]
 

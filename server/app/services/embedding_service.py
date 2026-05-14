@@ -21,6 +21,10 @@ from numpy.typing import NDArray
 
 logger = logging.getLogger(__name__)
 
+# Фиксированная размерность TF-IDF-эмбеддингов: одинаковая для батчей и одиночных
+# строк, иначе matmul (напр. в RoleClassifier) падает при кэшировании якорей.
+_TFIDF_EMBED_DIM = 128
+
 _BASE_MODEL_NAME = "paraphrase-multilingual-MiniLM-L12-v2"
 _FINETUNED_PATH = Path(__file__).resolve().parents[2] / "models" / "sbert_finetuned"
 _active_model_name: str = "none"
@@ -50,6 +54,47 @@ def _try_load_bert():
         logger.warning("sentence-transformers unavailable (%s), using TF-IDF fallback.", exc)
         _active_model_name = "TF-IDF"
         return None
+
+
+def _tfidf_encode_dense_fallback(sparse, out_dim: int) -> NDArray[np.float32]:
+    """
+    Фиксированные эмбеддинги из TF-IDF, если SVD недоступен (1 документ, очень
+    мало признаков). Укладываем (или дополняем нулями) первые out_dim весов
+    и L2-нормируем; пустой ряд -> нулевой вектор (без нормировки).
+    """
+    n_rows = int(sparse.shape[0])
+    out = np.zeros((n_rows, out_dim), dtype=np.float32)
+    for i in range(n_rows):
+        row = sparse.getrow(i)
+        v = row.toarray().ravel()
+        if v.size == 0:
+            continue
+        take = v[:out_dim] if v.size > out_dim else v
+        out[i, : take.size] = take.astype(np.float32, copy=False)
+        nrm = float(np.linalg.norm(out[i]))
+        if nrm > 0:
+            out[i] /= nrm
+    return out
+
+
+def _l2_normalize_rows(dense: NDArray[np.float32]) -> NDArray[np.float32]:
+    norms = np.linalg.norm(dense, axis=1, keepdims=True)
+    norms = np.where(norms == 0, 1, norms)
+    return (dense / norms).astype(np.float32)
+
+
+def _tfidf_svd_to_fixed_dim(
+    dense: NDArray[np.float32], out_dim: int
+) -> NDArray[np.float32]:
+    """Дополняет или обрезает SVD-матрицу до out_dim, затем L2 по строкам."""
+    n, d = dense.shape[0], dense.shape[1]
+    if d == out_dim:
+        return _l2_normalize_rows(dense)
+    if d > out_dim:
+        return _l2_normalize_rows(dense[:, :out_dim].astype(np.float32, copy=True))
+    out = np.zeros((n, out_dim), dtype=np.float32)
+    out[:, :d] = dense
+    return _l2_normalize_rows(out)
 
 
 def _tfidf_cosine(query: str, documents: list[str]) -> list[float]:
@@ -93,15 +138,20 @@ class EmbeddingService:
 
         vectorizer = TfidfVectorizer(ngram_range=(1, 2), min_df=1, sublinear_tf=True)
         sparse = vectorizer.fit_transform(texts)
-        n_components = min(128, sparse.shape[1] - 1, sparse.shape[0] - 1)
-        if n_components < 1:
-            return np.zeros((len(texts), 128), dtype=np.float32)
-        svd = TruncatedSVD(n_components=n_components, random_state=42)
+        n_samples, n_features = int(sparse.shape[0]), int(sparse.shape[1])
+        # TruncatedSVD требует n_components < n_features и обычно n_samples>1; при
+        # одном документе min(..., n_samples-1) обнуляется — без fallback нулевые
+        # векторы и падает RoleClassifier/тесты нормировки.
+        n_svd = min(
+            _TFIDF_EMBED_DIM,
+            max(0, n_features - 1),
+            max(0, n_samples - 1),
+        )
+        if n_svd < 1:
+            return _tfidf_encode_dense_fallback(sparse, _TFIDF_EMBED_DIM)
+        svd = TruncatedSVD(n_components=n_svd, random_state=42)
         dense = svd.fit_transform(sparse).astype(np.float32)
-        # Нормализуем для корректного dot-product как cosine
-        norms = np.linalg.norm(dense, axis=1, keepdims=True)
-        norms = np.where(norms == 0, 1, norms)
-        return dense / norms
+        return _tfidf_svd_to_fixed_dim(dense, _TFIDF_EMBED_DIM)
 
     @staticmethod
     def cosine_similarities(query: str, documents: list[str]) -> list[float]:

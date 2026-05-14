@@ -1,0 +1,14 @@
+Город:
+
+ЖЕЛАЕМАЯ ДОЛЖНОСТЬ
+ML Engineer / Data Scientist
+
+ОПЫТ РАБОТЫ
+Опыт работы: 5 лет
+
+2020–н.в. — Middle+ ML, рекламная платформа, Москва. Рекомендательные и ранжирующие модели, feature store, PyTorch, обучение и валидация, вывод в prod через MLflow, мониторинг дрейфа, взаимодействие с data engineers.
+
+2018–2020 — Data Scientist: классическое ML, scikit-learn, бустинг, продакшн-скоринг.
+
+НАВЫКИ
+Python, PyTorch, scikit-learn, XGBoost, Pandas, NumPy, SQL, Spark, Airflow, MLflow, Docker, Kubernetes, Git, Linux, GitLab CI, FastAPI, REST API, PostgreSQL, Redis, Kafka, AWS, ETL, MLOps, Jira, Jupyter, Wandb

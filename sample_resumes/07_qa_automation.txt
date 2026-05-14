@@ -1,0 +1,14 @@
+Город: Москва
+
+ЖЕЛАЕМАЯ ДОЛЖНОСТЬ
+QA Automation Engineer (Python)
+
+ОПЫТ РАБОТЫ
+Опыт работы: 4 года
+
+2020–н.в. — QA Automation, FinTech, Москва. Фреймворк на Python + Pytest, UI на Playwright, API-тесты, отчёты Allure, интеграция в GitLab CI, параллельный прогон, ревью тестов.
+
+2019 — старт как manual с переходом в автоматизацию.
+
+НАВЫКИ
+Python, Pytest, Playwright, Selenium, API testing, REST, JSON, Allure, Git, GitLab CI, Docker, Jenkins, Postman, Jira, Test automation, Page Object, SQL, Linux, Confluence, Agile, Scrum

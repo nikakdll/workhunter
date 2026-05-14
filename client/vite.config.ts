@@ -7,5 +7,14 @@ export default defineConfig({
     host: "127.0.0.1",
     port: 5173,
     strictPort: true,
+    proxy: {
+      "/resume": { target: "http://127.0.0.1:8000", changeOrigin: true },
+      "/auth": { target: "http://127.0.0.1:8000", changeOrigin: true },
+      "/favorites": { target: "http://127.0.0.1:8000", changeOrigin: true },
+      "/health": { target: "http://127.0.0.1:8000", changeOrigin: true },
+      "/docs": { target: "http://127.0.0.1:8000", changeOrigin: true },
+      "/openapi.json": { target: "http://127.0.0.1:8000", changeOrigin: true },
+      "/redoc": { target: "http://127.0.0.1:8000", changeOrigin: true },
+    },
   },
 });

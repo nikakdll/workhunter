@@ -1,0 +1,21 @@
+@startuml diagram-7
+actor "Пользователь" as U
+node "Контейнер frontend (Nginx + SPA)" as FE {
+  [Nginx] as ngx
+}
+node "Контейнер backend (FastAPI)" as BE {
+  [API] as api
+}
+database "PostgreSQL\n(отдельный контейнер)" as pg
+cloud "Внешние каталоги вакансий" as EXT
+
+U --> ngx : Запрос на тот же host\n(страница, /resume, /auth, …)
+ngx --> api : Reverse proxy\nво внутреннюю сеть
+api --> EXT : Исходящие запросы\nкаталогов (подбор)
+EXT --> api
+api --> ngx : JSON-ответ
+ngx --> U
+
+api --> pg : /auth, /favorites\n(не для тела /resume/match)
+
+@enduml

@@ -1,0 +1,14 @@
+Город: Москва
+
+ЖЕЛАЕМАЯ ДОЛЖНОСТЬ
+DevOps-инженер
+
+ОПЫТ РАБОТЫ
+Опыт работы: 1,5 года
+
+2024–н.в. — Junior DevOps, аутсорс, Москва. Поддержка CI/CD в GitLab, Docker-образы, деплой в Kubernetes (Helm-чарты на базе шаблонов), мониторинг в Grafana, тикеты в Jira.
+
+2023 — стажировка: Linux, bash-скрипты, первые пайплайны.
+
+НАВЫКИ
+Linux, Bash, Docker, Docker Compose, Git, GitLab CI, Kubernetes, Helm, Nginx, Prometheus, Grafana, PostgreSQL, Redis, AWS basics, REST API, YAML, Ansible basics, Jira, Confluence, ELK stack basics

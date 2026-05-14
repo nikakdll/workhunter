@@ -1,0 +1,14 @@
+Город: Москва
+
+ЖЕЛАЕМАЯ ДОЛЖНОСТЬ
+Frontend-разработчик (React)
+
+ОПЫТ РАБОТЫ
+Опыт работы: 1,5 года
+
+2023–н.в. — Junior Frontend Developer, московский EdTech-стартап. Верстка по макетам Figma, интеграция с REST API, участие в код-ревью.
+
+2022 — стажировка: лендинги на HTML/CSS, введение в JavaScript.
+
+НАВЫКИ
+JavaScript, TypeScript, React, React Router, Vite, HTML5, CSS3, SASS, Responsive layout, Webpack, Git, GitLab, REST API, Figma, ESLint, Prettier, Jest, Jira

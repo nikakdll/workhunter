@@ -1,9 +1,6 @@
 import re
 from app.ml.preprocessing import normalize_text
-from app.ml.skill_dictionary import SKILL_ALIASES
-from app.ml.position_dictionary import POSITION_ALIASES
-from app.ml.education_dictionary import EDUCATION_KEYWORDS
-from app.ml.ner_extractor import extract_ner
+from app.ml.skill_matcher import extract_raw_skills, normalize_skill_tokens
 from app.ml.city_dictionary import CITY_ALIASES, CITY_TO_HH_AREA, normalize_city
 
 # Заголовки секций резюме, после которых перечисляются навыки
@@ -17,17 +14,39 @@ _SKILL_SECTION_HEADERS = re.compile(
 
 # Заголовки, которые сигнализируют о конце секции навыков
 _SECTION_END = re.compile(
-    r"(?:опыт работы|experience|образование|education|проекты|projects|"
-    r"достижения|achievements|о себе|about|контакты|contacts|"
-    r"рекомендации|references)",
+    r"(?:^опыт\s*:|^опыт\s+работы|"
+    r"^experience(\s+work)?\s*:|^work\s*experience|"
+    r"^образование|^education|"
+    r"^проекты|^projects|"
+    r"^достижения|^achievements|"
+    r"^о\s+себе|^about|"
+    r"^контакты|^contacts|"
+    r"^рекомендации|^references|"
+    r"^желаем[а-я]*\s+должност|^desired\s+position|"
+    r"^фио|^(?:it\s*)?роль\s*:)",
+    re.IGNORECASE,
+)
+
+_SKILL_LABEL_PREFIX = re.compile(
+    r"^(?:навыки|skills|технологии|technologies|стек|tech stack|stack)\s*:\s*(.+)$",
     re.IGNORECASE,
 )
 
 
+def _clean_skill_token(t: str) -> str:
+    """Убирает префикс «Навыки:» из токена, если он попал в сплит целиком."""
+    t = t.strip()
+    m = _SKILL_LABEL_PREFIX.match(t)
+    if m:
+        inner = m.group(1).strip()
+        return inner.split(",")[0].strip() if inner else t
+    return t
+
+
 def _extract_skill_sections(text: str) -> list[str]:
     """
-    Находит секции навыков в тексте резюме и возвращает их содержимое.
-    Если секций не найдено, возвращает весь текст.
+    Содержимое явных секций, начинающихся с заголовка вроде «Навыки» / «Skills».
+    Если такого заголовка нет — пусто (не подменяем весь документ).
     """
     sections: list[str] = []
     lines = text.splitlines()
@@ -41,7 +60,10 @@ def _extract_skill_sections(text: str) -> list[str]:
                 sections.append("\n".join(current))
                 current = []
             in_section = True
-            current.append(stripped)
+            # «Навыки: Python, …» на одной строке — не терять перечисление после заголовка
+            remainder = _SKILL_SECTION_HEADERS.sub("", stripped, count=1).strip()
+            if remainder:
+                current.append(remainder)
             continue
 
         if in_section:
@@ -55,47 +77,38 @@ def _extract_skill_sections(text: str) -> list[str]:
     if current:
         sections.append("\n".join(current))
 
-    return sections if sections else [text]
+    return sections
+
+
+def _collect_skill_tokens(text: str) -> list[str]:
+    """
+    Собирает сырые токены только из явных секций «Навыки» / «Skills» и т.п.
+    (без разбора опыта, должности и остального текста резюме).
+    """
+    tokens: list[str] = []
+    for section in _extract_skill_sections(text):
+        for raw in extract_raw_skills(section):
+            cleaned = _clean_skill_token(raw)
+            if cleaned:
+                tokens.append(cleaned)
+    seen: set[str] = set()
+    out: list[str] = []
+    for t in tokens:
+        k = t.lower().strip()
+        if k and k not in seen:
+            seen.add(k)
+            out.append(t)
+    return out
 
 
 class ResumeAnalyzer:
     @staticmethod
     def extract_skills(text: str) -> list[str]:
         """
-        Двухфазное извлечение навыков:
-        1. Поиск в секциях резюме (заголовки «Навыки», «Стек» и т.д.)
-           — более точный контекст, навыки из секций получают приоритет.
-        2. Поиск по всему тексту — подстраховка, если секций нет.
-
-        Навык считается найденным, если встречается хотя бы в одном источнике.
+        Навыки для UI и мэтчинга: только перечисление в секциях, начинающихся
+        с заголовка «Навыки» / «Skills» / «Стек» и т.д., без остального текста резюме.
         """
-        found_skills: set[str] = set()
-
-        # Фаза 1: поиск в секциях навыков
-        sections = _extract_skill_sections(text)
-        for section in sections:
-            normalized = normalize_text(section)
-            for canonical_skill, aliases in SKILL_ALIASES.items():
-                if canonical_skill in found_skills:
-                    continue
-                for alias in aliases:
-                    pattern = r"(?<!\w)" + re.escape(alias.lower()) + r"(?!\w)"
-                    if re.search(pattern, normalized):
-                        found_skills.add(canonical_skill)
-                        break
-
-        # Фаза 2: поиск по всему тексту (ловим навыки, упомянутые в описании опыта)
-        full_normalized = normalize_text(text)
-        for canonical_skill, aliases in SKILL_ALIASES.items():
-            if canonical_skill in found_skills:
-                continue
-            for alias in aliases:
-                pattern = r"(?<!\w)" + re.escape(alias.lower()) + r"(?!\w)"
-                if re.search(pattern, full_normalized):
-                    found_skills.add(canonical_skill)
-                    break
-
-        return sorted(found_skills)
+        return normalize_skill_tokens(_collect_skill_tokens(text))
 
     @staticmethod
     def extract_desired_position_raw(text: str) -> str | None:
@@ -126,25 +139,51 @@ class ResumeAnalyzer:
         return None
 
     @staticmethod
-    def extract_positions(text: str) -> list[str]:
-        normalized = normalize_text(text)
-        found_positions = []
+    def extract_positions(text: str, skills: list[str] | None = None) -> list[str]:
+        """
+        Определяет IT-роли кандидата через ML (RoleClassifier + эмбеддинги),
+        без словаря алиасов. skills — уже извлечённые навыки (если известны).
+        """
+        from app.ml.role_classifier import RoleClassifier
 
-        for canonical_position, aliases in POSITION_ALIASES.items():
-            for alias in aliases:
-                # Normalize hyphen variants: "frontend-разработчик" → "frontend разработчик"
-                alias_norm = alias.lower().replace("-", " ")
-                text_norm = normalized.replace("-", " ")
-                pattern = r"(?<!\w)" + re.escape(alias_norm) + r"(?!\w)"
-                if re.search(pattern, text_norm):
-                    found_positions.append(canonical_position)
-                    break
-
-        return sorted(found_positions)
+        desired = ResumeAnalyzer.extract_desired_position_raw(text)
+        sk = skills if skills is not None else ResumeAnalyzer.extract_skills(text)
+        roles = RoleClassifier.classify(
+            desired_position_raw=desired,
+            skills=sk,
+            positions=[],
+            top_k=3,
+            resume_text=text,
+        )
+        if not roles:
+            return []
+        min_score = 0.12
+        labels = [r["label"] for r in roles if r["score"] >= min_score]
+        if not labels:
+            labels = [roles[0]["label"]]
+        return labels
 
     @staticmethod
     def extract_experience_years(text: str) -> int | None:
+        raw = text
         normalized = normalize_text(text)
+        low = raw.lower()
+
+        if re.search(
+            r"без\s+опыта|нет\s+опыта|no\s+experience|без\s+коммерческого",
+            low,
+        ):
+            return 0
+
+        # Диапазоны: «0-1 год», «от 0 до 1 года», «1-2 года» — берём верхнюю границу для уровня
+        range_m = re.search(
+            r"(?:опыт\s+работы\s*)?[:\s]*(\d+)\s*[-–—]\s*(\d+)\s*(?:год|лет|года|years?)",
+            normalized,
+            re.IGNORECASE,
+        )
+        if range_m:
+            hi = max(int(range_m.group(1)), int(range_m.group(2)))
+            return hi
 
         patterns = [
             r"опыт работы[:\s]+(\d+)",
@@ -153,6 +192,7 @@ class ResumeAnalyzer:
             r"(\d+)\s+year",
             r"(\d+)\s+лет",
             r"(\d+)\s+года",
+            r"стаж[:\s]+(\d+)\s*(?:год|лет|года)?",
         ]
 
         for pattern in patterns:
@@ -175,18 +215,18 @@ class ResumeAnalyzer:
         return "Senior"
 
     @staticmethod
-    def extract_education(text: str) -> list[str]:
-        normalized = normalize_text(text)
-        found_education = []
-
-        for education_type, aliases in EDUCATION_KEYWORDS.items():
-            for alias in aliases:
-                pattern = r"(?<!\w)" + re.escape(alias.lower()) + r"(?!\w)"
-                if re.search(pattern, normalized):
-                    found_education.append(education_type)
-                    break
-
-        return sorted(found_education)
+    def infer_level_from_resume_labels(text: str) -> str | None:
+        """Явные маркеры уровня в тексте резюме, если по годам не удалось."""
+        t = text.lower()
+        if re.search(r"\bintern\b|стаж[её]р|internship|стажировк", t):
+            return "Intern"
+        if re.search(r"\bjunior\b|джуниор|джун\b", t):
+            return "Junior"
+        if re.search(r"\bmiddle\b|мидл|мид\b", t):
+            return "Middle"
+        if re.search(r"\bsenior\b|сеньор|синьор", t):
+            return "Senior"
+        return None
 
     @staticmethod
     def extract_city(text: str) -> str | None:
@@ -194,13 +234,11 @@ class ResumeAnalyzer:
         Определяет город проживания кандидата.
 
         Порядок приоритетов:
-        1. Явные секции: «Город:», «Местоположение:», «Location:», «Проживаю в:» и т.д.
-        2. Обход всех LOC-сущностей Natasha — ищем первую, совпадающую со словарём городов.
-        3. Сканирование всего текста по словарю алиасов.
+        1. Явные секции: «Город:», «Местоположение:», «Location:» и т.д.
+        2. Сканирование всего текста по словарю алиасов.
 
         Возвращает каноническое название или None.
         """
-        # 1. Явные метки в тексте
         label_patterns = [
             r"(?:город|city|location|местоположение|проживание|проживаю в|живу в|нахожусь в)"
             r"\s*[:\-–—]\s*([^\n,;]+)",
@@ -212,24 +250,9 @@ class ResumeAnalyzer:
                 canonical = normalize_city(candidate)
                 if canonical:
                     return canonical
-                # Вернём как есть, если в словаре не нашли (полезно для редких городов)
                 if len(candidate) >= 3:
                     return candidate.capitalize()
 
-        # 2. NER LOC-сущности
-        try:
-            ner_result = extract_ner(text)
-            for loc in ner_result.locations:
-                canonical = normalize_city(loc)
-                if canonical:
-                    return canonical
-                # Если LOC-сущность из текста выглядит как известный город
-                if loc.strip() in CITY_TO_HH_AREA:
-                    return loc.strip()
-        except Exception:
-            pass
-
-        # 3. Прямое сканирование по алиасам (грубый поиск)
         text_lower = text.lower()
         for alias, canonical in CITY_ALIASES.items():
             pattern = r"(?<!\w)" + re.escape(alias) + r"(?!\w)"
@@ -237,38 +260,6 @@ class ResumeAnalyzer:
                 return canonical
 
         return None
-
-    @staticmethod
-    def extract_companies(text: str) -> list[str]:
-        """
-        Извлекает компании двумя методами:
-        1. Regex (явные паттерны типа «компания: ...»)
-        2. NER Natasha — определяет ORG-сущности
-        Результаты объединяются и дедуплицируются.
-        """
-        companies: list[str] = []
-
-        # --- rule-based ---
-        patterns = [
-            r'компания[:\s]+"?([^"\n,]+)"?',
-            r'company[:\s]+"?([^"\n,]+)"?',
-            r'ооо\s+"([^"]+)"',
-            r'зао\s+"([^"]+)"',
-            r'ao\s+"?([^"\n,]+)"?',
-        ]
-        for pattern in patterns:
-            for match in re.findall(pattern, text, flags=re.IGNORECASE):
-                value = match.strip()
-                if value and value not in companies:
-                    companies.append(value)
-
-        # --- NER ---
-        ner_result = extract_ner(text)
-        for org in ner_result.organizations:
-            if org not in companies:
-                companies.append(org)
-
-        return companies
 
     @staticmethod
     def build_summary(analysis: dict) -> str:
@@ -285,16 +276,15 @@ class ResumeAnalyzer:
     @staticmethod
     def analyze(text: str) -> dict:
         skills = ResumeAnalyzer.extract_skills(text)
-        positions = ResumeAnalyzer.extract_positions(text)
         desired_position_raw = ResumeAnalyzer.extract_desired_position_raw(text)
+        positions = ResumeAnalyzer.extract_positions(text, skills=skills)
         experience_years = ResumeAnalyzer.extract_experience_years(text)
         level = ResumeAnalyzer.detect_level(experience_years)
-        education = ResumeAnalyzer.extract_education(text)
-        companies = ResumeAnalyzer.extract_companies(text)
+        if level == "Нет данных":
+            inferred = ResumeAnalyzer.infer_level_from_resume_labels(text)
+            if inferred:
+                level = inferred
         city = ResumeAnalyzer.extract_city(text)
-
-        # NER — дополнительный слой извлечения (Natasha)
-        ner_result = extract_ner(text)
 
         analysis = {
             "skills": skills,
@@ -303,10 +293,6 @@ class ResumeAnalyzer:
             "experience_years": experience_years,
             "level": level,
             "city": city,
-            "education": education,
-            "companies": companies,
-            "ner_organizations": ner_result.organizations,
-            "ner_persons": ner_result.persons,
             "text_length": len(text),
         }
 

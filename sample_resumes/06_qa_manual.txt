@@ -1,0 +1,14 @@
+Город: Москва
+
+ЖЕЛАЕМАЯ ДОЛЖНОСТЬ
+QA-инженер (ручное тестирование, функционал и API)
+
+ОПЫТ РАБОТЫ
+Опыт работы: 3 года
+
+2021–н.в. — Middle QA, продуктовая компания, Москва. Тестирование веб- и мобильного клиента, Postman / Swagger, регресс и смоук, баг-репорты в Jira, участие в релизах, оценка рисков.
+
+2020 — Junior QA: чек-листы, ad-hoc, изучение agile-процессов.
+
+НАВЫКИ
+QA, Manual testing, Functional testing, Regression, Smoke testing, API testing, Postman, Swagger, JSON, Jira, Confluence, TestRail, SQL basics, Android, iOS, Charles proxy, Figma, Agile, Scrum

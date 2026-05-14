@@ -1,0 +1,53 @@
+@startuml diagram-6
+top to bottom direction
+skinparam packageStyle rectangle
+
+package "Уровень пользователя" {
+    component "Браузер" as B
+}
+
+package "Клиент" {
+    component "React + TypeScript" as SPA
+    component "Vite" as V
+}
+
+package "Транспорт" {
+    component "HTTP/HTTPS" as H
+}
+
+package "Production" {
+    component "Nginx" as N
+}
+
+package "Сервер" {
+    component "FastAPI (ASGI)" as F
+    component "Python-сервисы" as S
+}
+
+package "Данные" {
+    database "PostgreSQL" as PG
+}
+
+package "ML / текст" {
+    component "SBERT + fallback TF-IDF" as ML
+}
+
+package "Поставка" {
+    component "Docker" as D
+    component "Docker Compose" as DC
+}
+
+B --> SPA
+SPA --> V
+SPA --> H
+H --> N
+N --> F
+F --> S
+S --> ML
+F --> PG : SQLAlchemy\n(auth, избранное,\nсессии refresh)
+
+D ..> SPA
+D ..> F
+DC ..> D
+
+@enduml
